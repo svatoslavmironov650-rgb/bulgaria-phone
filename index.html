@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Болгарский телефон</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background-color: #2c2c2c;
+        color: #fff;
+    }
+    header {
+        display: flex;
+        align-items: center;
+        background-color: #1a1a1a;
+        padding: 10px 20px;
+        border-bottom: 1px solid #555;
+    }
+    header .logo {
+        font-weight: bold;
+        font-size: 24px;
+        margin-right: 20px;
+        color: #e60012;
+        cursor: pointer;
+    }
+    header input {
+        flex: 1;
+        padding: 5px;
+        font-size: 16px;
+        border: none;
+        border-radius: 3px;
+    }
+    header button {
+        padding: 5px 10px;
+        margin-left: 10px;
+        background-color: #e60012;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+    }
+    .container {
+        display: flex;
+        margin: 20px;
+    }
+    .sidebar {
+        width: 250px;
+        background-color: #1a1a1a;
+        padding: 20px;
+        border-right: 1px solid #555;
+    }
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+    }
+    .sidebar ul li {
+        padding: 10px 0;
+        border-bottom: 1px solid #333;
+        cursor: pointer;
+    }
+    .sidebar ul li:hover {
+        color: #e60012;
+    }
+    .main {
+        flex: 1;
+        padding: 20px;
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    .card {
+        background-color: #333;
+        padding: 15px;
+        width: 300px;
+        border-radius: 10px;
+        box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        position: relative;
+    }
+    .card img {
+        width: 100%;
+        border-radius: 10px;
+    }
+    .card h3 {
+        margin: 10px 0 5px;
+        color: #e60012;
+    }
+    .card p {
+        margin: 5px 0;
+    }
+    .price {
+        font-size: 20px;
+        font-weight: bold;
+        color: #e60012;
+    }
+    .old-price {
+        text-decoration: line-through;
+        color: #888;
+        margin-right: 10px;
+    }
+    .button {
+        display: inline-block;
+        padding: 8px 15px;
+        background-color: #e60012;
+        color: #fff;
+        border-radius: 5px;
+        text-decoration: none;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+    /* Модальные окна */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 999;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.7);
+    }
+    .modal-content {
+        background-color: #444;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 10px;
+        width: 300px;
+        text-align: center;
+    }
+    .modal-content button {
+        margin-top: 10px;
+        background-color: #e60012;
+    }
+    /* Корзина */
+    #cart {
+        position: fixed;
+        right: 0;
+        top: 60px;
+        background-color: #1a1a1a;
+        width: 300px;
+        height: calc(100% - 60px);
+        padding: 20px;
+        overflow-y: auto;
+        border-left: 1px solid #555;
+        display: none;
+    }
+    #cart h3 {
+        color: #e60012;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    #cartCount {
+        background-color: #e60012;
+        padding: 2px 8px;
+        border-radius: 50%;
+    }
+    #cart ul {
+        list-style: none;
+        padding: 0;
+    }
+    #cart ul li {
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+    /* Детали товара */
+    #productDetail {
+        display: none;
+        padding: 20px;
+        background-color: #333;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    #productDetail img {
+        width: 300px;
+        border-radius: 10px;
+    }
+    .stars img {
+        width: 100px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .stars img:hover {
+        transform: scale(1.2);
+    }
+    .comment-box {
+        margin-top: 10px;
+    }
+    .comment-box input {
+        width: 80%;
+        padding: 5px;
+        margin-right: 5px;
+        border-radius: 3px;
+        border: none;
+    }
+    .comment-box button {
+        padding: 5px 10px;
+        border: none;
+        border-radius: 3px;
+        background-color: #e60012;
+        color: #fff;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<!-- Всплывающее окно помощи через 5 секунд -->
+<div id="helpModal" class="modal">
+    <div class="modal-content">
+        <p>Чим можу допомогти? Зателефонуйте за номером: +111111</p>
+        <button onclick="closeHelp()">Закрити</button>
+    </div>
+</div>
+
+<header>
+    <div class="logo" onclick="goHome()">Болгарский телефон</div>
+    <input type="text" id="search" placeholder="Пошук товарів">
+    <button onclick="toggleCart()">🛒 <span id="cartCount">0</span></button>
+</header>
+
+<div class="container">
+    <div class="sidebar">
+        <ul>
+            <li onclick="showCategory('smartphones')">Смартфони та телефони</li>
+            <li onclick="showCategory('xiaomi')">Xiaomi</li>
+            <li onclick="showCategory('apple')">Apple</li>
+            <li onclick="showCategory('tv')">Телевізори та мультимедіа</li>
+            <li onclick="showCategory('appliances')">Побутова техніка</li>
+            <li onclick="showCategory('laptops')">Ноутбуки, ПК та планшети</li>
+            <li onclick="showCategory('gaming')">Товари для геймерів</li>
+            <li onclick="showCategory('gadgets')">Смарт-годинники і гаджети</li>
+            <li onclick="showCategory('audio')">Аудіо</li>
+            <li onclick="showCategory('sport')">Спорт і здоров'я</li>
+            <li onclick="showCategory('tourism')">Туризм та риболовля</li>
+            <li onclick="showCategory('repair')">Ремонт та обладнання</li>
+            <li onclick="showCategory('home')">Дача, дім та сад</li>
+        </ul>
+    </div>
+
+    <div class="main" id="productContainer">
+        <!-- Продукты будут вставлены через JS -->
+    </div>
+</div>
+
+<!-- Корзина -->
+<div id="cart">
+    <h3>Корзина <span id="cartCountInside">0</span></h3>
+    <ul id="cartItems"></ul>
+    <button onclick="checkout()">Оформити замовлення</button>
+</div>
+
+<!-- Детали товара -->
+<div id="productDetail"></div>
+
+<!-- Окно оплаты -->
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h3>Оформлення замовлення</h3>
+        <input type="text" id="fullName" placeholder="Ім'я та Фамілія"><br><br>
+        <select id="city">
+            <option value="">Виберіть місто</option>
+            <option value="Бургас">Бургас</option>
+            <option value="Сливен">Сливен</option>
+            <option value="Казанлык">Казанлык</option>
+            <option value="Софія">Софія</option>
+        </select><br><br>
+        <input type="password" id="cardNumber" placeholder="Номер карти">
+        <input type="checkbox" id="showCard" onclick="toggleCard()"> Показати номер карти<br><br>
+        <button onclick="processPayment()">Оплатити</button>
+        <button onclick="closePayment()">Відміна</button>
+    </div>
+</div>
+
+<script>
+    // Данные товаров
+    const products = [
+        { id: 1, category: 'smartphones', title: 'Redmi Buds 5 Pro', oldPrice: '3 499 ₴', price: '1 777 ₴', img: 'https://www.mijia-shop.com/wp-content/uploads/2023/11/Redmi-Buds-5-Pro-1.jpg' },
+        { id: 2, category: 'smartphones', title: 'Xiaomi 15T Pro 12/256 ГБ', oldPrice: '29 999 ₴', price: '27 999 ₴', img: 'https://www.mijia-shop.com/wp-content/uploads/2025/09/Xiaomi-15T-Pro-2.jpg' },
+        { id: 3, category: 'smartphones', title: 'Пристрої живлення від 199 ₴', price: '199 ₴', img: 'https://s13emagst.akamaized.net/products/48140/48139036/images/res_159fe788ece24401c10b7cf087b0cab8.jpg' }
+    ];
+
+    let cart = [];
+
+    window.onload = function() {
+        setTimeout(() => { document.getElementById('helpModal').style.display = 'block'; }, 5000);
+        showCategory('smartphones');
+    }
+
+    function closeHelp() { document.getElementById('helpModal').style.display = 'none'; }
+    function goHome() { document.getElementById('productDetail').style.display = 'none'; showCategory('smartphones'); }
+
+    function showCategory(category) {
+        const container = document.getElementById('productContainer');
+        container.innerHTML = '';
+        const filtered = products.filter(p => p.category === category);
+        if(filtered.length === 0){ container.innerHTML = '<p>Немає даних</p>'; return; }
+        filtered.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <img src="${p.img}" alt="${p.title}">
+                <h3>${p.title}</h3>
+                ${p.oldPrice ? `<p class="old-price">${p.oldPrice}</p>` : ''}
+                <p class="price">${p.price}</p>
+                <button class="button" onclick="viewProduct(${p.id})">Деталі</button>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function viewProduct(id) {
+        const product = products.find(p => p.id === id);
+        const detail = document.getElementById('productDetail');
+        detail.style.display = 'block';
+        detail.innerHTML = `
+            <button class="button" onclick="goHome()">⟵ На головну</button>
+            <h2>${product.title}</h2>
+            <img src="${product.img}" alt="${product.title}">
+            <p>Ціна: ${product.price}</p>
+            <button class="button" onclick="addToCart(${product.id})">Додати в корзину</button>
+            <button class="button" onclick="openPayment()">Оформити замовлення</button>
+            <p><strong>Характеристики:</strong> Lorem ipsum dolor sit amet.</p>
+            <p><strong>Відгуки:</strong></p>
+            <div class="stars" id="stars">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/1/18/Five_stars.svg" alt="5 stars">
+            </div>
+            <div class="comment-box">
+                <input type="text" id="commentInput" placeholder="Ваш коментар">
+                <button onclick="addComment()">Додати</button>
+                <ul id="commentList"></ul>
+            </div>
+        `;
+        window.scrollTo(0, detail.offsetTop);
+    }
+
+    function addComment() {
+        const input = document.getElementById('commentInput');
+        if(input.value.trim() === '') return;
+        const li = document.createElement('li');
+        li.textContent = input.value;
+        document.getElementById('commentList').appendChild(li);
+        input.value = '';
+    }
+
+    function addToCart(id) {
+        const product = products.find(p => p.id === id);
+        cart.push(product);
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartItems = document.getElementById('cartItems');
+        cartItems.innerHTML = '';
+        cart.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.textContent = `${item.title} - ${item.price}`;
+            li.onclick = () => { cart.splice(index, 1); renderCart(); };
+            cartItems.appendChild(li);
+        });
+        document.getElementById('cartCount').textContent = cart.length;
+        document.getElementById('cartCountInside').textContent = cart.length;
+    }
+
+    function toggleCart() {
+        const cartDiv = document.getElementById('cart');
+        cartDiv.style.display = cartDiv.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function checkout() { 
+        if(cart.length === 0) { alert('Корзина порожня'); return; }
+        openPayment();
+    }
+
+    function openPayment() { document.getElementById('paymentModal').style.display = 'block'; }
+    function closePayment() { document.getElementById('paymentModal').style.display = 'none'; }
+
+    function toggleCard() {
+        const cardInput = document.getElementById('cardNumber');
+        cardInput.type = cardInput.type === 'password' ? 'text' : 'password';
+    }
+
+    function processPayment() {
+        const name = document.getElementById('fullName').value.trim();
+        const city = document.getElementById('city').value;
+        const card = document.getElementById('cardNumber').value.trim();
+
+        if(!name || !city || !card) { alert('Заповніть усі поля'); return; }
+
+        if(card === '121314') {
+            alert(`Оплата пройшла успішно!\nІм'я: ${name}\nМісто: ${city}`);
+            cart = [];
+            renderCart();
+            closePayment();
+        } else {
+            alert('Оплата не пройшла! Невірний номер карти');
+        }
+    }
+
+    // Быстрый поиск
+    const searchInput = document.getElementById('search');
+    searchInput.addEventListener('input', function() {
+        const query = searchInput.value.toLowerCase();
+        const container = document.getElementById('productContainer');
+        container.innerHTML = '';
+        const filtered = products.filter(p => p.title.toLowerCase().includes(query));
+        if(filtered.length === 0){ container.innerHTML = '<p>Немає результатів</p>'; return; }
+        filtered.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <img src="${p.img}" alt="${p.title}">
+                <h3>${p.title}</h3>
+                ${p.oldPrice ? `<p class="old-price">${p.oldPrice}</p>` : ''}
+                <p class="price">${p.price}</p>
+                <button class="button" onclick="viewProduct(${p.id})">Деталі</button>
+            `;
+            container.appendChild(card);
+        });
+    });
+</script>
+
+</body>
+</html>
+
+
+
